@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>स्मार्ट स्टुडिओ V6</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#101418">
+<style>
+:root{color-scheme:dark;--card:#181d24;--el:#222934;--line:#2d3643;--mut:#93a0b0;--ac:#f5a524}
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;grid-template:"h" auto "m" 1fr "p" 38dvh "n" auto/100%;font:15px system-ui,sans-serif;background:#0f1217;color:#edf1f5}
+header{grid-area:h;display:flex;gap:8px;align-items:center;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+header b{flex:1;white-space:nowrap;overflow:hidden}
+main{grid-area:m;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px}
+canvas{max-width:100%;max-height:calc(100% - 80px);min-height:0;border-radius:6px;background:var(--card);touch-action:none}
+#msg{margin:0;font-size:.82rem;color:var(--mut);text-align:center}
+.panel{grid-area:p;overflow:auto;background:var(--card);border-top:1px solid var(--line);padding:4px 14px 14px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+section[hidden]{display:none}
+h3{grid-column:1/-1;margin:12px 0 0;font-size:.8rem;color:var(--mut)}
+button,select,input[type=text],.file{font:inherit;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--el);color:inherit;text-align:center;cursor:pointer}
+header button{padding:7px 10px}
+button.main,.file.main{background:var(--ac);border-color:var(--ac);color:#17120a;font-weight:700}
+.file{position:relative}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.file.on{border-color:#fff}
+.file:focus-within,button:focus-visible{outline:2px solid var(--ac)}
+.w,label.s,#report{grid-column:1/-1}
+label.s{display:grid;grid-template-columns:7em 1fr;align-items:center;padding:6px 0}
+input[type=range]{accent-color:var(--ac);min-width:0}
+nav{grid-area:n;display:flex;background:var(--card);border-top:1px solid var(--line)}
+nav button{flex:1;border:0;border-radius:0;background:none;color:var(--mut);font-size:.75rem;padding:8px 2px}
+nav button::before{content:attr(data-i);display:block;font-size:1.25rem}
+nav button[aria-pressed=true]{color:var(--ac);box-shadow:inset 0 3px var(--ac)}
+@media(min-width:800px){
+body{grid-template:"h h h" auto "n p m" 1fr/88px 320px 1fr}
+nav{flex-direction:column;border-top:0;border-right:1px solid var(--line)}
+nav button{flex:0;padding:16px 2px}
+.panel{border-top:0;border-right:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<header><b>स्मार्ट स्टुडिओ</b><button id="lang">EN</button><button id="cmp">आधीचा पहा</button><button id="save" class="main">सेव्ह</button></header>
+<main><canvas id="c" width="1080" height="1080"></canvas><label class="file main">फोटो उघडा <input id="file" type="file" accept="image/*"></label><p id="msg" role="status">फोटो निवडा.</p></main>
+<div class="panel">
+<section id="p1"><h3>झटपट सुधारणा</h3><button id="magic" class="main w">एका टॅपमध्ये सुधारा</button><button id="enh">Auto enhance</button>
+<select id="bg" aria-label="Background"><option value="">मूळ background</option><option value="blur">Background blur</option><option value="#ffffff">पांढरा</option><option value="#f59e0b">केशरी</option></select>
+<h3>आकार आणि वळण</h3><select id="ratio" class="w" aria-label="आकार"><option value="0">मूळ आकार</option><option value="1">चौकोन</option><option value="0.5625">Status 9:16</option><option value="1.7778">YouTube 16:9</option></select><button id="rot">फिरवा</button><button id="reset">रीसेट</button></section>
+<section id="p2" hidden><h3>रंग सेटिंग</h3><label class="s">उजेड <input type="range" id="b" min="50" max="150" value="100"></label><label class="s">कॉन्ट्रास्ट <input type="range" id="k" min="50" max="150" value="100"></label><label class="s">रंग <input type="range" id="sat" min="0" max="200" value="100"></label></section>
+<section id="p3" hidden><h3>Template</h3><select id="tpl" class="w" aria-label="Template"><option value="">Template नाही</option><option value="शुभ दीपावली">दिवाळी</option><option value="वाढदिवसाच्या हार्दिक शुभेच्छा">वाढदिवस</option><option value="खास ऑफर">ऑफर</option></select>
+<h3>मजकूर आणि लोगो</h3><input type="text" id="t" class="w" placeholder="नाव किंवा मजकूर"><button id="auto">मजकूर जागा auto</button><label class="file ">तुमचा लोगो <input id="logo" type="file" accept="image/*"></label><button id="keep" class="w">माझी स्टाईल सेव्ह करा</button></section>
+<section id="p4" hidden><h3>एकदम अनेक</h3><label class="file ">अनेक फोटो एकदम <input id="batch" type="file" accept="image/*" multiple></label><button id="sizes">सर्व साइझ सेव्ह</button>
+<select id="fmt" class="w" aria-label="फाईल प्रकार"><option value="jpeg">JPG (लहान फाईल)</option><option value="png">PNG</option></select>
+<h3>Reel</h3><label class="file ">Reel साठी फोटो <input id="rphotos" type="file" accept="image/*" multiple></label><label class="file ">संगीत (ऐच्छिक) <input id="music" type="file" accept="audio/*"></label><button id="reel" class="main w">Auto reel बनवा</button>
+<h3>इतर</h3><label class="file ">चांगले फोटो निवडा <input id="check" type="file" accept="image/*" multiple></label><button id="off">ऑफलाइन तयार करा</button><p id="report" style="white-space:pre-line;margin:0"></p></section>
+<section id="p5" hidden><h3>व्हिडिओ</h3><label class="file w">व्हिडिओ निवडा <input id="vid" type="file" accept="video/*"></label>
+<label class="s">सुरुवात (से.) <input type="text" id="from" inputmode="decimal" value="0"></label>
+<label class="s">शेवट (से.) <input type="text" id="to" inputmode="decimal" placeholder="पूर्ण"></label>
+<button id="trim" class="main">Trim करा</button><button id="silence">शांत भाग काढा</button></section>
+</div>
+<nav><button data-tab="p1" data-i="✦" aria-pressed="true">स्मार्ट</button><button data-tab="p2" data-i="◐" aria-pressed="false">रंग</button><button data-tab="p3" data-i="▣" aria-pressed="false">डिझाइन</button><button data-tab="p4" data-i="⚡" aria-pressed="false">ऑटो</button><button data-tab="p5" data-i="▶" aria-pressed="false">व्हिडिओ</button></nav>
+<script>
+const $=id=>document.getElementById(id), c=$('c'), x=c.getContext('2d');
+let orig=null, cur=null, enhanced=null, mask=null, enh=false, pos=null, seg=null;
+const D={"फोटो उघडा": "Open photo", "झटपट सुधारणा": "Quick fix", "आकार आणि वळण": "Size and rotation", "रंग सेटिंग": "Colour settings", "मजकूर आणि लोगो": "Text and logo", "एकदम अनेक": "Bulk", "इतर": "Other", "स्मार्ट स्टुडिओ": "Smart Studio", "आधीचा पहा": "Before", "सेव्ह": "Save", "फोटो निवडा.": "Choose a photo.", "स्मार्ट": "Smart", "रंग": "Colour", "डिझाइन": "Design", "ऑटो": "Auto", "व्हिडिओ": "Video", "फोटो निवडा": "Choose photo", "एका टॅपमध्ये सुधारा": "One-tap fix", "मूळ background": "Original background", "पांढरा": "White", "केशरी": "Orange", "मूळ आकार": "Original size", "चौकोन": "Square", "फिरवा": "Rotate", "रीसेट": "Reset", "उजेड": "Brightness", "कॉन्ट्रास्ट": "Contrast", "Template नाही": "No template", "दिवाळी": "Diwali", "वाढदिवस": "Birthday", "ऑफर": "Offer", "मजकूर जागा auto": "Auto-place text", "तुमचा लोगो": "Your logo", "अनेक फोटो एकदम": "Batch photos", "JPG (लहान फाईल)": "JPG (small file)", "सर्व साइझ सेव्ह": "Save all sizes", "माझी स्टाईल सेव्ह करा": "Save my style", "Reel साठी फोटो": "Reel photos", "संगीत (ऐच्छिक)": "Music (optional)", "Auto reel बनवा": "Make auto reel", "चांगले फोटो निवडा": "Pick good photos", "ऑफलाइन तयार करा": "Prepare offline", "व्हिडिओ निवडा": "Choose video", "सुरुवात (से.)": "Start (sec)", "शेवट (से.)": "End (sec)", "Trim करा": "Trim", "शांत भाग काढा": "Remove silence", "नाव किंवा मजकूर": "Name or text", "पूर्ण": "Full", "आकार": "Size", "फाईल प्रकार": "File type", "शुभ दीपावली": "Happy Diwali", "वाढदिवसाच्या हार्दिक शुभेच्छा": "Happy Birthday", "खास ऑफर": "Special Offer", "व्यक्ती शोधत आहे… पहिल्यांदा इंटरनेट लागेल.": "Finding the person… internet is needed the first time.", "फोटोत व्यक्ती सापडली नाही.": "No person found in the photo.", "व्यक्ती सापडली.": "Person found.", "Background मॉडेल लोड झाले नाही. इंटरनेट तपासा.": "Background model did not load. Check your internet.", "फोटो तयार आहे.": "Photo is ready.", "हा फोटो उघडला नाही. JPG किंवा PNG निवडा.": "Could not open this photo. Choose JPG or PNG.", "आधी फोटो निवडा.": "Choose a photo first.", "सुधारणा झाली: रंग आणि background.": "Improved: colour and background.", "सुधारणा झाली: रंग. Background बदलला नाही.": "Improved: colour. Background unchanged.", "लोगो उघडला नाही.": "Could not open the logo.", "ऑफलाइनसाठी फाईल्स साठवत आहे…": "Saving files for offline use…", "ऑफलाइन तयार.": "Ready for offline use.", "साठवता आले नाही. इंटरनेट तपासून पुन्हा करा.": "Could not save. Check internet and retry.", "तिन्ही साइझ सेव्ह झाल्या.": "All three sizes saved.", "स्टाईल सेव्ह झाली.": "Style saved.", "या ब्राउझरमध्ये स्टाईल सेव्ह करता आली नाही.": "This browser could not save the style.", "Reel साठी किमान 2 फोटो निवडा.": "Choose at least 2 photos for a reel.", "या ब्राउझरमध्ये व्हिडिओ बनवता येत नाही. Chrome वापरा.": "This browser cannot make video. Use Chrome.", "फोटो तयार करत आहे…": "Preparing photos…", "Reel रेकॉर्ड होत आहे. हे पेज उघडे ठेवा.": "Recording reel. Keep this page open.", "Reel बनली नाही. कमी फोटो घेऊन पुन्हा करा.": "Reel failed. Retry with fewer photos.", "तपासणी झाली. Reel साठी वेगळे फोटो न निवडल्यास चांगले फोटो वापरले जातील.": "Check done. Good photos are used for the reel if you choose no others.", "आधी व्हिडिओ निवडा.": "Choose a video first.", "200 MB पेक्षा लहान व्हिडिओ निवडा.": "Choose a video under 200 MB.", "आवाज तपासत आहे…": "Checking the audio…", "बोलण्याचा आवाज सापडला नाही.": "No speech found.", "सुरुवात आणि शेवट तपासा.": "Check the start and end.", "व्हिडिओ तयार होत आहे. हे पेज उघडे ठेवा.": "Making the video. Keep this page open.", "हा व्हिडिओ तयार करता आला नाही. आवाज असलेला छोटा MP4 वापरून पहा.": "Could not make this video. Try a short MP4 with audio."};
+let en=false, busy=false, lastMsg=['फोटो निवडा.'], report=null;
+const tr=m=>en?D[m]||m:m, L=(mr,eng)=>[mr,eng];
+function say(m){lastMsg=Array.isArray(m)?m:[m];$('msg').textContent=lastMsg.length>1?lastMsg[en?1:0]:tr(lastMsg[0])}
+function canvas(w,h){const a=document.createElement('canvas');a.width=Math.max(1,Math.round(w));a.height=Math.max(1,Math.round(h));return a}
+function copy(s,w=s.width,h=s.height){const a=canvas(w,h);a.getContext('2d').drawImage(s,0,0,a.width,a.height);return a}
+const pixels=a=>a.getContext('2d').getImageData(0,0,a.width,a.height);
+
+// प्रत्येक रंगाची सर्वात गडद आणि उजळ पातळी शोधून ताणतो
+function autoEnhance(src){
+  const out=copy(src), d=pixels(out), p=d.data, n=p.length/4, lut=[];
+  for(let ch=0;ch<3;ch++){
+    const h=new Array(256).fill(0);
+    for(let i=ch;i<p.length;i+=4) h[p[i]]++;
+    let lo=0,hi=255,s=0;
+    while(s+h[lo]<n*.005) s+=h[lo++];
+    s=0;
+    while(s+h[hi]<n*.005) s+=h[hi--];
+    lut.push(Array.from({length:256},(_,v)=>{
+      const t=Math.min(1,Math.max(0,(v-lo)/Math.max(1,hi-lo)));
+      return v*.3+t*255*.7;
+    }));
+  }
+  for(let i=0;i<p.length;i+=4) for(let ch=0;ch<3;ch++) p[i+ch]=lut[ch][p[i+ch]];
+  out.getContext('2d').putImageData(d,0,0);
+  return out;
+}
+
+const BASE='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const MODEL='https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite';
+async function loadSeg(){
+  if(seg) return;
+  const v=await import(BASE+'/vision_bundle.mjs');
+  const files=await v.FilesetResolver.forVisionTasks(BASE+'/wasm');
+  seg=await v.ImageSegmenter.createFromOptions(files,{baseOptions:{modelAssetPath:MODEL},runningMode:'IMAGE',outputConfidenceMasks:true,outputCategoryMask:false});
+}
+async function findPerson(){
+  if(mask) return true;
+  say('व्यक्ती शोधत आहे… पहिल्यांदा इंटरनेट लागेल.');
+  try{
+    const src=cur;
+    await loadSeg();
+    if(src!==cur) return false;
+    const r=seg.segment(cur), m=r.confidenceMasks[0], f=m.getAsFloat32Array();
+    const a=canvas(m.width,m.height), d=a.getContext('2d').createImageData(a.width,a.height);
+    let found=0;
+    for(let i=0;i<f.length;i++){d.data[i*4+3]=f[i]*255; if(f[i]>.5) found++}
+    r.close();
+    if(found<f.length*.02){say('फोटोत व्यक्ती सापडली नाही.');return false}
+    a.getContext('2d').putImageData(d,0,0);
+    mask=a; say('व्यक्ती सापडली.'); return true;
+  }catch(e){console.error(e);say('Background मॉडेल लोड झाले नाही. इंटरनेट तपासा.');return false}
+}
+
+function composed(){
+  const base=enh?(enhanced||=autoEnhance(cur)):cur, mode=$('bg').value;
+  if(!mode||!mask) return base;
+  const person=copy(base), px=person.getContext('2d');
+  px.globalCompositeOperation='destination-in';
+  px.drawImage(mask,0,0,person.width,person.height);
+  const out=canvas(base.width,base.height), o=out.getContext('2d');
+  if(mode==='blur'){o.filter=`blur(${Math.round(base.width/70)}px)`;o.drawImage(base,0,0);o.filter='none'}
+  else{o.fillStyle=mode;o.fillRect(0,0,out.width,out.height)}
+  o.drawImage(person,0,0);
+  return out;
+}
+
+// कडा (edges) आणि व्यक्ती जिथे जास्त, तो भाग महत्त्वाचा
+function energy(src){
+  const w=160, h=Math.max(2,Math.round(src.height*w/src.width));
+  const p=pixels(copy(src,w,h)).data, m=mask?pixels(copy(mask,w,h)).data:null;
+  const g=i=>p[i*4]*.3+p[i*4+1]*.6+p[i*4+2]*.1, e=new Float32Array(w*h);
+  for(let y=0;y<h-1;y++) for(let i=y*w,end=i+w-1;i<end;i++)
+    e[i]=Math.abs(g(i)-g(i+1))+Math.abs(g(i)-g(i+w))+(m?m[i*4+3]/3:0);
+  return {e,w,h,g};
+}
+function smartCrop(src,r){
+  const w=Math.min(src.width,src.height*r), h=w/r;
+  const wide=src.width-w>src.height-h, {e,w:sw,h:sh}=energy(src);
+  const line=new Array(wide?sw:sh).fill(0);
+  e.forEach((v,i)=>line[wide?i%sw:Math.floor(i/sw)]+=v);
+  const len=Math.max(1,Math.round(line.length*(wide?w/src.width:h/src.height)));
+  let best=0,score=-1;
+  for(let s=0;s+len<=line.length;s++){
+    let t=0; for(let i=s;i<s+len;i++) t+=line[i];
+    t*=1-.15*Math.abs(s+len/2-line.length/2)/line.length;
+    if(t>score){score=t;best=s}
+  }
+  const f=best/line.length;
+  return [wide?Math.min(f*src.width,src.width-w):0, wide?0:Math.min(f*src.height,src.height-h), w, h];
+}
+
+function draw(){
+  if(!cur||busy) return;
+  const src=composed(), r=+$('ratio').value;
+  const [sx,sy,w,h]=r?smartCrop(src,r):[0,0,src.width,src.height];
+  c.width=Math.round(w); c.height=Math.round(h);
+  x.filter=`brightness(${$('b').value}%) contrast(${$('k').value}%) saturate(${$('sat').value}%)`;
+  x.drawImage(src,sx,sy,w,h,0,0,c.width,c.height);
+  x.filter='none';
+  decorate();
+  drawText();
+}
+function drawText(){
+  const text=$('t').value;
+  if(!text) return;
+  const size=c.width/14, p=pos||{x:.5,y:.88,light:true};
+  x.font=`bold ${size}px system-ui,sans-serif`;
+  x.textAlign='center'; x.textBaseline='middle'; x.lineWidth=size/10;
+  x.strokeStyle=p.light?'rgba(0,0,0,.6)':'rgba(255,255,255,.7)';
+  x.fillStyle=p.light?'#fff':'#111';
+  x.strokeText(text,p.x*c.width,p.y*c.height,c.width*.95);
+  x.fillText(text,p.x*c.width,p.y*c.height,c.width*.95);
+}
+
+// वर किंवा खाली, जिथे गर्दी कमी तिथे मजकूर; उजेडानुसार रंग
+function placeText(){
+  const keep=$('t').value, m=mask; $('t').value=''; draw(); $('t').value=keep;
+  mask=null; const {e,w,h,g}=energy(c); mask=m;
+  const spots=($('tpl').value?[.5,.88]:[.12,.5,.88]).map(y=>{
+    let busy=0,lum=0,n=0;
+    for(let i=Math.floor((y-.07)*h)*w;i<Math.floor((y+.07)*h)*w;i++){busy+=e[i]||0;lum+=g(i)||0;n++}
+    return {x:.5,y,busy:busy/n*(y===.5?1.6:1),light:lum/n<150};
+  });
+  pos=spots.sort((a,b)=>a.busy-b.busy)[0];
+  draw();
+}
+
+function clear(){enhanced=null;mask=null;pos=null;enh=false;$('bg').value=''}
+function load(source){cur=source;clear();draw()}
+$('file').onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const i=new Image();
+  i.onload=()=>{
+    const k=Math.min(1,1600/Math.max(i.width,i.height));
+    orig=copy(i,i.width*k,i.height*k); URL.revokeObjectURL(i.src);
+    load(orig); say('फोटो तयार आहे.');
+  };
+  i.onerror=()=>say('हा फोटो उघडला नाही. JPG किंवा PNG निवडा.');
+  i.src=URL.createObjectURL(f);
+  e.target.value='';
+};
+$('magic').onclick=async()=>{
+  if(!cur) return say('आधी फोटो निवडा.');
+  enh=true;
+  if(await findPerson()&&!$('bg').value) $('bg').value='blur';
+  if($('t').value) placeText(); else draw();
+  say(mask?'सुधारणा झाली: रंग आणि background.':'सुधारणा झाली: रंग. Background बदलला नाही.');
+};
+$('enh').onclick=()=>{enh=!enh;draw()};
+$('bg').onchange=async()=>{if(cur&&$('bg').value&&!await findPerson()) $('bg').value='';draw()};
+['b','k','sat','t','ratio'].forEach(id=>$(id).oninput=draw);
+$('auto').onclick=()=>{if(cur) placeText()};
+$('rot').onclick=()=>{
+  if(!cur) return;
+  const a=canvas(cur.height,cur.width), o=a.getContext('2d');
+  o.translate(a.width,0); o.rotate(Math.PI/2); o.drawImage(cur,0,0);
+  const bg=$('bg').value, e=enh; load(a); enh=e; draw();
+  if(bg) findPerson().then(ok=>{if(ok){$('bg').value=bg;draw()}});
+};
+$('reset').onclick=()=>{
+  if(!orig) return;
+  ['b','k','sat'].forEach(id=>$(id).value=100); $('ratio').value='0'; $('t').value=''; load(orig);
+};
+function move(ev){
+  if(!ev.buttons||!cur) return;
+  const q=c.getBoundingClientRect();
+  pos={x:(ev.clientX-q.left)/q.width,y:(ev.clientY-q.top)/q.height,light:pos?pos.light:true};
+  draw();
+}
+c.onpointerdown=c.onpointermove=move;
+let logo=null;
+function decorate(){
+  const w=c.width,h=c.height,title=tr($('tpl').value);
+  if(title){
+    x.strokeStyle='#f5a524';x.lineWidth=w/50;x.strokeRect(w/100,w/100,w-w/50,h-w/50);
+    x.fillStyle='rgba(16,20,24,.75)';x.fillRect(0,0,w,w/7);
+    x.fillStyle='#ffd27a';x.font=`bold ${w/15}px system-ui,sans-serif`;
+    x.textAlign='center';x.textBaseline='middle';x.fillText(title,w/2,w/14,w*.92);
+  }
+  if(logo){const lw=w*.18,lh=lw*logo.height/logo.width;x.drawImage(logo,w-lw-w*.04,h-lh-w*.04,lw,lh)}
+}
+const readImage=f=>new Promise((ok,no)=>{
+  const i=new Image(), u=URL.createObjectURL(f);
+  i.onload=()=>{URL.revokeObjectURL(u);ok(i)};
+  i.onerror=()=>{URL.revokeObjectURL(u);no()};
+  i.src=u;
+});
+function download(name){
+  const type=$('fmt').value;
+  return new Promise(done=>c.toBlob(b=>{
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(b); a.download=name+(type==='png'?'.png':'.jpg'); a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),5000); done();
+  },'image/'+type,.92));
+}
+$('save').onclick=()=>cur?download('photo'):say('आधी फोटो निवडा.');
+$('tpl').onchange=draw;
+$('logo').onchange=async e=>{
+  if(!e.target.files[0]) return;
+  try{logo=await readImage(e.target.files[0]);draw()}catch{say('लोगो उघडला नाही.')}
+};
+$('batch').onchange=async e=>{
+  const list=[...e.target.files], mode=$('bg').value;
+  let n=0, failed=0;
+  for(const f of list){
+    say(L(`${++n}/${list.length} वर काम सुरू…`,`Working on ${n}/${list.length}…`));
+    try{
+      const i=await readImage(f), k=Math.min(1,1600/Math.max(i.width,i.height));
+      orig=copy(i,i.width*k,i.height*k); load(orig); enh=true;
+      if(mode&&await findPerson()) $('bg').value=mode;
+      if($('t').value) placeText(); else draw();
+      await download('studio-'+n);
+      await new Promise(r=>setTimeout(r,400));
+    }catch{failed++}
+  }
+  say(L(`${list.length-failed} फोटो तयार, ${failed} उघडले नाहीत.`,`${list.length-failed} photos ready, ${failed} failed to open.`));
+  e.target.value='';
+};
+$('cmp').onpointerdown=()=>{
+  if(!cur) return;
+  c.width=cur.width;c.height=cur.height;x.drawImage(cur,0,0);
+};
+['pointerup','pointerleave','pointercancel'].forEach(n=>$('cmp').addEventListener(n,draw));
+document.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('[data-tab]').forEach(o=>{
+    o.setAttribute('aria-pressed',o===t);$(o.dataset.tab).hidden=o!==t;
+  });
+});
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.error);
+$('off').onclick=async()=>{
+  say('ऑफलाइनसाठी फाईल्स साठवत आहे…');
+  try{
+    await navigator.serviceWorker.ready;
+    const cache=await caches.open('studio-lib');
+    await cache.addAll([BASE+'/vision_bundle.mjs',MODEL,...['internal','nosimd_internal'].flatMap(n=>[`${BASE}/wasm/vision_wasm_${n}.js`,`${BASE}/wasm/vision_wasm_${n}.wasm`])]);
+    say('ऑफलाइन तयार.');
+  }catch(err){console.error(err);say('साठवता आले नाही. इंटरनेट तपासून पुन्हा करा.')}
+};
+$('sizes').onclick=async()=>{
+  if(!cur) return say('आधी फोटो निवडा.');
+  const old=$('ratio').value;
+  for(const [r,name] of [['1','square'],['0.5625','status'],['1.7778','youtube']]){
+    $('ratio').value=r; draw(); await download(name);
+  }
+  $('ratio').value=old; draw(); say('तिन्ही साइझ सेव्ह झाल्या.');
+};
+const STYLE=['tpl','t','ratio','fmt'];
+$('keep').onclick=()=>{
+  try{
+    const o={logo:logo?copy(logo,300,300*logo.height/logo.width).toDataURL():null};
+    STYLE.forEach(id=>o[id]=$(id).value);
+    localStorage.setItem('style',JSON.stringify(o)); say('स्टाईल सेव्ह झाली.');
+  }catch{say('या ब्राउझरमध्ये स्टाईल सेव्ह करता आली नाही.')}
+};
+try{
+  const o=JSON.parse(localStorage.getItem('style'));
+  if(o){
+    STYLE.forEach(id=>$(id).value=o[id]);
+    if(o.logo){const i=new Image();i.onload=()=>{logo=i;draw()};i.src=o.logo}
+  }
+}catch{}
+
+$('reel').onclick=async()=>{
+  if(busy) return;
+  const list=($('rphotos').files.length?[...$('rphotos').files]:good).slice(0,15), song=$('music').files[0];
+  if(list.length<2) return say('Reel साठी किमान 2 फोटो निवडा.');
+  if(!window.MediaRecorder||!c.captureStream) return say('या ब्राउझरमध्ये व्हिडिओ बनवता येत नाही. Chrome वापरा.');
+  const ac=song?new AudioContext():null;
+  let audio=null;
+  $('reel').disabled=busy=true;
+  try{
+    say('फोटो तयार करत आहे…');
+    mask=null;
+    const slides=[];
+    for(const f of list){
+      const i=await readImage(f), k=Math.min(1,1600/Math.max(i.width,i.height));
+      const src=autoEnhance(copy(i,i.width*k,i.height*k)), [sx,sy,w,h]=smartCrop(src,9/16);
+      const out=canvas(720,1280);
+      out.getContext('2d').drawImage(src,sx,sy,w,h,0,0,720,1280);
+      slides.push(out);
+    }
+    c.width=720; c.height=1280;
+    const frame=(img,p,alpha)=>{
+      const z=1+.1*p, w=720*z, h=1280*z;
+      x.globalAlpha=alpha; x.drawImage(img,(720-w)/2,(1280-h)/2,w,h); x.globalAlpha=1;
+    };
+    frame(slides[0],0,1);
+    const stream=c.captureStream(30);
+    if(ac){
+      audio=new Audio(URL.createObjectURL(song)); audio.loop=true;
+      const dest=ac.createMediaStreamDestination();
+      ac.createMediaElementSource(audio).connect(dest);
+      stream.addTrack(dest.stream.getAudioTracks()[0]);
+      await ac.resume(); await audio.play();
+    }
+    const type=['video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+    const rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:5e6}), parts=[];
+    rec.ondataavailable=e=>parts.push(e.data);
+    const stopped=new Promise(ok=>rec.onstop=ok);
+    rec.start();
+    say('Reel रेकॉर्ड होत आहे. हे पेज उघडे ठेवा.');
+    const D=2500, start=performance.now();
+    await new Promise(done=>{
+      const tick=now=>{
+        const t=Math.max(0,now-start), n=Math.floor(t/D);
+        if(n>=slides.length) return done();
+        const p=t%D/D;
+        frame(slides[n],p,1);
+        if(n+1<slides.length&&p>.8) frame(slides[n+1],0,(p-.8)/.2);
+        decorate(); drawText();
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    rec.stop(); await stopped;
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob(parts,{type}));
+    a.download='reel.'+(type==='video/mp4'?'mp4':'webm'); a.click();
+    say(L('Reel तयार: '+a.download,'Reel ready: '+a.download));
+  }catch(e){console.error(e);say('Reel बनली नाही. कमी फोटो घेऊन पुन्हा करा.')}
+  finally{audio?.pause();ac?.close();$('reel').disabled=busy=false;draw()}
+};
+let good=[];
+function showReport(){
+  if(!report) return;
+  const no=en?'none':'नाही';
+  $('report').textContent=(en?['Good','Possibly blurry','Similar']:['चांगले','धूसर असू शकतात','सारखे']).map((h,i)=>h+': '+[report.g,report.b||no,report.s||no][i]).join('\n');
+}
+$('check').onchange=async e=>{
+  const seen=[], blurry=[], same=[]; good=[];
+  let n=0;
+  for(const f of e.target.files){
+    say(L(`${++n} फोटो तपासत आहे…`,`Checking photo ${n}…`));
+    try{
+      const i=await readImage(f), a=copy(i,300,300*i.height/i.width), p=pixels(a).data, w=a.width;
+      const g=new Float32Array(p.length/4).map((_,j)=>p[j*4]*.3+p[j*4+1]*.6+p[j*4+2]*.1);
+      let sum=0, sq=0, m=0;
+      for(let y=1;y<a.height-1;y++) for(let q=1;q<w-1;q++){
+        const j=y*w+q, l=4*g[j]-g[j-1]-g[j+1]-g[j-w]-g[j+w];
+        sum+=l; sq+=l*l; m++;
+      }
+      const t=pixels(copy(i,8,8)).data, v=Array.from({length:64},(_,j)=>t[j*4]+t[j*4+1]+t[j*4+2]);
+      const avg=v.reduce((u,z)=>u+z)/64, hash=v.map(z=>z>avg);
+      if(sq/m-(sum/m)**2<60) blurry.push(f.name);
+      else if(seen.some(h=>h.filter((b,j)=>b!==hash[j]).length<=5)) same.push(f.name);
+      else{seen.push(hash);good.push(f)}
+    }catch{}
+  }
+  report={g:good.length,b:blurry.join(', '),s:same.join(', ')}; showReport();
+  say('तपासणी झाली. Reel साठी वेगळे फोटो न निवडल्यास चांगले फोटो वापरले जातील.');
+};
+
+const once=(el,ev)=>new Promise((ok,no)=>{el.addEventListener(ev,ok,{once:true});el.addEventListener('error',no,{once:true})});
+async function speech(file,ac){
+  const b=await ac.decodeAudioData(await file.arrayBuffer()), d=b.getChannelData(0), n=Math.floor(b.sampleRate/10), rms=[];
+  for(let i=0;i<d.length;i+=n){
+    let t=0; const end=Math.min(d.length,i+n);
+    for(let j=i;j<end;j++) t+=d[j]*d[j];
+    rms.push(Math.sqrt(t/(end-i)));
+  }
+  const limit=Math.max(.01,[...rms].sort((a,z)=>a-z)[Math.floor(rms.length*.95)]*.12), out=[];
+  rms.forEach((r,i)=>{
+    if(r<limit) return;
+    const s=Math.max(0,i/10-.2), e=i/10+.3, last=out[out.length-1];
+    if(last&&s-last[1]<.4) last[1]=e; else out.push([s,e]);
+  });
+  return out;
+}
+async function cut(silent){
+  const file=$('vid').files[0];
+  if(busy) return;
+  if(!file) return say('आधी व्हिडिओ निवडा.');
+  if(file.size>200e6) return say('200 MB पेक्षा लहान व्हिडिओ निवडा.');
+  const ac=new AudioContext(), v=document.createElement('video'), url=URL.createObjectURL(file);
+  $('trim').disabled=$('silence').disabled=busy=true;
+  try{
+    await ac.resume();
+    const meta=once(v,'loadedmetadata'); v.preload='auto'; v.src=url; await meta;
+    let parts;
+    if(silent){
+      say('आवाज तपासत आहे…');
+      parts=await speech(file,ac);
+      if(!parts.length) return say('बोलण्याचा आवाज सापडला नाही.');
+    }else{
+      const s=+$('from').value||0, e=Math.min(+$('to').value||v.duration,v.duration);
+      if(!(s>=0&&e>s)) return say('सुरुवात आणि शेवट तपासा.');
+      parts=[[s,e]];
+    }
+    const k=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight));
+    c.width=Math.round(v.videoWidth*k/2)*2; c.height=Math.round(v.videoHeight*k/2)*2;
+    const stream=c.captureStream(30), dest=ac.createMediaStreamDestination();
+    ac.createMediaElementSource(v).connect(dest);
+    stream.addTrack(dest.stream.getAudioTracks()[0]);
+    const type=['video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+    const rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:5e6}), data=[];
+    rec.ondataavailable=e=>data.push(e.data);
+    const stopped=new Promise(ok=>rec.onstop=ok);
+    rec.start(); rec.pause();
+    say('व्हिडिओ तयार होत आहे. हे पेज उघडे ठेवा.');
+    for(const [s,e] of parts){
+      if(Math.abs(v.currentTime-s)>.05){const seek=once(v,'seeked');v.currentTime=s;await seek}
+      await v.play(); rec.resume();
+      await new Promise(done=>{
+        const tick=()=>{
+          x.drawImage(v,0,0,c.width,c.height);
+          if(v.ended||v.currentTime>=e) return done();
+          requestAnimationFrame(tick);
+        };
+        tick();
+      });
+      rec.pause(); v.pause();
+    }
+    rec.stop(); await stopped;
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob(data,{type}));
+    a.download='video.'+(type==='video/mp4'?'mp4':'webm'); a.click();
+    say(L('व्हिडिओ तयार: '+a.download,'Video ready: '+a.download));
+  }catch(err){console.error(err);say('हा व्हिडिओ तयार करता आला नाही. आवाज असलेला छोटा MP4 वापरून पहा.')}
+  finally{v.pause();ac.close();URL.revokeObjectURL(url);$('trim').disabled=$('silence').disabled=busy=false;draw()}
+}
+$('trim').onclick=()=>cut(false);
+$('silence').onclick=()=>cut(true);
+function setLang(v){
+  en=v;
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let n;
+  while(n=w.nextNode()){
+    if(n.parentElement.closest('#msg,#report,#lang,script')) continue;
+    n.mr??=n.textContent;
+    const k=n.mr.trim();
+    n.textContent=en&&D[k]?n.mr.replace(k,D[k]):n.mr;
+  }
+  document.querySelectorAll('[placeholder],[aria-label]').forEach(el=>['placeholder','aria-label'].forEach(a=>{
+    if(!el.hasAttribute(a)) return;
+    el.dataset[a[0]]??=el.getAttribute(a);
+    el.setAttribute(a,tr(el.dataset[a[0]]));
+  }));
+  document.documentElement.lang=en?'en':'mr';
+  document.title=tr('स्मार्ट स्टुडिओ')+' V6';
+  $('lang').textContent=en?'मराठी':'EN';
+  say(lastMsg); showReport(); draw();
+  try{localStorage.setItem('lang',en?'en':'mr')}catch{}
+}
+$('lang').onclick=()=>setLang(!en);
+try{if(localStorage.getItem('lang')==='en') setLang(true)}catch{}
+document.addEventListener('change',e=>{if(e.target.type==='file') e.target.parentElement.classList.toggle('on',e.target.files.length>0)},true);
+</script>
+</body>
+</html>
