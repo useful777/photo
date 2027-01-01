@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>स्मार्ट स्टुडिओ V6</title>
+<title>स्मार्ट स्टुडिओ V7</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#101418">
 <style>
@@ -39,6 +39,7 @@ nav{flex-direction:column;border-top:0;border-right:1px solid var(--line)}
 nav button{flex:0;padding:16px 2px}
 .panel{border-top:0;border-right:1px solid var(--line)}
 }
+#erase[aria-pressed=true]{background:var(--ac);color:#17120a}
 </style>
 </head>
 <body>
@@ -47,7 +48,7 @@ nav button{flex:0;padding:16px 2px}
 <div class="panel">
 <section id="p1"><h3>झटपट सुधारणा</h3><button id="magic" class="main w">एका टॅपमध्ये सुधारा</button><button id="enh">Auto enhance</button>
 <select id="bg" aria-label="Background"><option value="">मूळ background</option><option value="blur">Background blur</option><option value="#ffffff">पांढरा</option><option value="#f59e0b">केशरी</option></select>
-<h3>आकार आणि वळण</h3><select id="ratio" class="w" aria-label="आकार"><option value="0">मूळ आकार</option><option value="1">चौकोन</option><option value="0.5625">Status 9:16</option><option value="1.7778">YouTube 16:9</option></select><button id="rot">फिरवा</button><button id="reset">रीसेट</button></section>
+<button id="erase" class="w" aria-pressed="false">उरलेला भाग पुसा</button><h3>आकार आणि वळण</h3><select id="ratio" class="w" aria-label="आकार"><option value="0">मूळ आकार</option><option value="1">चौकोन</option><option value="0.5625">Status 9:16</option><option value="1.7778">YouTube 16:9</option></select><button id="rot">फिरवा</button><button id="reset">रीसेट</button></section>
 <section id="p2" hidden><h3>रंग सेटिंग</h3><label class="s">उजेड <input type="range" id="b" min="50" max="150" value="100"></label><label class="s">कॉन्ट्रास्ट <input type="range" id="k" min="50" max="150" value="100"></label><label class="s">रंग <input type="range" id="sat" min="0" max="200" value="100"></label></section>
 <section id="p3" hidden><h3>Template</h3><select id="tpl" class="w" aria-label="Template"><option value="">Template नाही</option><option value="शुभ दीपावली">दिवाळी</option><option value="वाढदिवसाच्या हार्दिक शुभेच्छा">वाढदिवस</option><option value="खास ऑफर">ऑफर</option></select>
 <h3>मजकूर आणि लोगो</h3><input type="text" id="t" class="w" placeholder="नाव किंवा मजकूर"><button id="auto">मजकूर जागा auto</button><label class="file ">तुमचा लोगो <input id="logo" type="file" accept="image/*"></label><button id="keep" class="w">माझी स्टाईल सेव्ह करा</button></section>
@@ -64,7 +65,7 @@ nav button{flex:0;padding:16px 2px}
 <script>
 const $=id=>document.getElementById(id), c=$('c'), x=c.getContext('2d');
 let orig=null, cur=null, enhanced=null, mask=null, enh=false, pos=null, seg=null;
-const D={"फोटो उघडा": "Open photo", "झटपट सुधारणा": "Quick fix", "आकार आणि वळण": "Size and rotation", "रंग सेटिंग": "Colour settings", "मजकूर आणि लोगो": "Text and logo", "एकदम अनेक": "Bulk", "इतर": "Other", "स्मार्ट स्टुडिओ": "Smart Studio", "आधीचा पहा": "Before", "सेव्ह": "Save", "फोटो निवडा.": "Choose a photo.", "स्मार्ट": "Smart", "रंग": "Colour", "डिझाइन": "Design", "ऑटो": "Auto", "व्हिडिओ": "Video", "फोटो निवडा": "Choose photo", "एका टॅपमध्ये सुधारा": "One-tap fix", "मूळ background": "Original background", "पांढरा": "White", "केशरी": "Orange", "मूळ आकार": "Original size", "चौकोन": "Square", "फिरवा": "Rotate", "रीसेट": "Reset", "उजेड": "Brightness", "कॉन्ट्रास्ट": "Contrast", "Template नाही": "No template", "दिवाळी": "Diwali", "वाढदिवस": "Birthday", "ऑफर": "Offer", "मजकूर जागा auto": "Auto-place text", "तुमचा लोगो": "Your logo", "अनेक फोटो एकदम": "Batch photos", "JPG (लहान फाईल)": "JPG (small file)", "सर्व साइझ सेव्ह": "Save all sizes", "माझी स्टाईल सेव्ह करा": "Save my style", "Reel साठी फोटो": "Reel photos", "संगीत (ऐच्छिक)": "Music (optional)", "Auto reel बनवा": "Make auto reel", "चांगले फोटो निवडा": "Pick good photos", "ऑफलाइन तयार करा": "Prepare offline", "व्हिडिओ निवडा": "Choose video", "सुरुवात (से.)": "Start (sec)", "शेवट (से.)": "End (sec)", "Trim करा": "Trim", "शांत भाग काढा": "Remove silence", "नाव किंवा मजकूर": "Name or text", "पूर्ण": "Full", "आकार": "Size", "फाईल प्रकार": "File type", "शुभ दीपावली": "Happy Diwali", "वाढदिवसाच्या हार्दिक शुभेच्छा": "Happy Birthday", "खास ऑफर": "Special Offer", "व्यक्ती शोधत आहे… पहिल्यांदा इंटरनेट लागेल.": "Finding the person… internet is needed the first time.", "फोटोत व्यक्ती सापडली नाही.": "No person found in the photo.", "व्यक्ती सापडली.": "Person found.", "Background मॉडेल लोड झाले नाही. इंटरनेट तपासा.": "Background model did not load. Check your internet.", "फोटो तयार आहे.": "Photo is ready.", "हा फोटो उघडला नाही. JPG किंवा PNG निवडा.": "Could not open this photo. Choose JPG or PNG.", "आधी फोटो निवडा.": "Choose a photo first.", "सुधारणा झाली: रंग आणि background.": "Improved: colour and background.", "सुधारणा झाली: रंग. Background बदलला नाही.": "Improved: colour. Background unchanged.", "लोगो उघडला नाही.": "Could not open the logo.", "ऑफलाइनसाठी फाईल्स साठवत आहे…": "Saving files for offline use…", "ऑफलाइन तयार.": "Ready for offline use.", "साठवता आले नाही. इंटरनेट तपासून पुन्हा करा.": "Could not save. Check internet and retry.", "तिन्ही साइझ सेव्ह झाल्या.": "All three sizes saved.", "स्टाईल सेव्ह झाली.": "Style saved.", "या ब्राउझरमध्ये स्टाईल सेव्ह करता आली नाही.": "This browser could not save the style.", "Reel साठी किमान 2 फोटो निवडा.": "Choose at least 2 photos for a reel.", "या ब्राउझरमध्ये व्हिडिओ बनवता येत नाही. Chrome वापरा.": "This browser cannot make video. Use Chrome.", "फोटो तयार करत आहे…": "Preparing photos…", "Reel रेकॉर्ड होत आहे. हे पेज उघडे ठेवा.": "Recording reel. Keep this page open.", "Reel बनली नाही. कमी फोटो घेऊन पुन्हा करा.": "Reel failed. Retry with fewer photos.", "तपासणी झाली. Reel साठी वेगळे फोटो न निवडल्यास चांगले फोटो वापरले जातील.": "Check done. Good photos are used for the reel if you choose no others.", "आधी व्हिडिओ निवडा.": "Choose a video first.", "200 MB पेक्षा लहान व्हिडिओ निवडा.": "Choose a video under 200 MB.", "आवाज तपासत आहे…": "Checking the audio…", "बोलण्याचा आवाज सापडला नाही.": "No speech found.", "सुरुवात आणि शेवट तपासा.": "Check the start and end.", "व्हिडिओ तयार होत आहे. हे पेज उघडे ठेवा.": "Making the video. Keep this page open.", "हा व्हिडिओ तयार करता आला नाही. आवाज असलेला छोटा MP4 वापरून पहा.": "Could not make this video. Try a short MP4 with audio."};
+const D={"उरलेला भाग पुसा":"Erase leftovers","आधी background निवडा.":"Choose a background first.","उरलेल्या भागावर बोट फिरवा.":"Swipe over the leftover parts.","पुसणे बंद.":"Erasing off.", "फोटो उघडा": "Open photo", "झटपट सुधारणा": "Quick fix", "आकार आणि वळण": "Size and rotation", "रंग सेटिंग": "Colour settings", "मजकूर आणि लोगो": "Text and logo", "एकदम अनेक": "Bulk", "इतर": "Other", "स्मार्ट स्टुडिओ": "Smart Studio", "आधीचा पहा": "Before", "सेव्ह": "Save", "फोटो निवडा.": "Choose a photo.", "स्मार्ट": "Smart", "रंग": "Colour", "डिझाइन": "Design", "ऑटो": "Auto", "व्हिडिओ": "Video", "फोटो निवडा": "Choose photo", "एका टॅपमध्ये सुधारा": "One-tap fix", "मूळ background": "Original background", "पांढरा": "White", "केशरी": "Orange", "मूळ आकार": "Original size", "चौकोन": "Square", "फिरवा": "Rotate", "रीसेट": "Reset", "उजेड": "Brightness", "कॉन्ट्रास्ट": "Contrast", "Template नाही": "No template", "दिवाळी": "Diwali", "वाढदिवस": "Birthday", "ऑफर": "Offer", "मजकूर जागा auto": "Auto-place text", "तुमचा लोगो": "Your logo", "अनेक फोटो एकदम": "Batch photos", "JPG (लहान फाईल)": "JPG (small file)", "सर्व साइझ सेव्ह": "Save all sizes", "माझी स्टाईल सेव्ह करा": "Save my style", "Reel साठी फोटो": "Reel photos", "संगीत (ऐच्छिक)": "Music (optional)", "Auto reel बनवा": "Make auto reel", "चांगले फोटो निवडा": "Pick good photos", "ऑफलाइन तयार करा": "Prepare offline", "व्हिडिओ निवडा": "Choose video", "सुरुवात (से.)": "Start (sec)", "शेवट (से.)": "End (sec)", "Trim करा": "Trim", "शांत भाग काढा": "Remove silence", "नाव किंवा मजकूर": "Name or text", "पूर्ण": "Full", "आकार": "Size", "फाईल प्रकार": "File type", "शुभ दीपावली": "Happy Diwali", "वाढदिवसाच्या हार्दिक शुभेच्छा": "Happy Birthday", "खास ऑफर": "Special Offer", "व्यक्ती शोधत आहे… पहिल्यांदा इंटरनेट लागेल.": "Finding the person… internet is needed the first time.", "फोटोत व्यक्ती सापडली नाही.": "No person found in the photo.", "व्यक्ती सापडली.": "Person found.", "Background मॉडेल लोड झाले नाही. इंटरनेट तपासा.": "Background model did not load. Check your internet.", "फोटो तयार आहे.": "Photo is ready.", "हा फोटो उघडला नाही. JPG किंवा PNG निवडा.": "Could not open this photo. Choose JPG or PNG.", "आधी फोटो निवडा.": "Choose a photo first.", "सुधारणा झाली: रंग आणि background.": "Improved: colour and background.", "सुधारणा झाली: रंग. Background बदलला नाही.": "Improved: colour. Background unchanged.", "लोगो उघडला नाही.": "Could not open the logo.", "ऑफलाइनसाठी फाईल्स साठवत आहे…": "Saving files for offline use…", "ऑफलाइन तयार.": "Ready for offline use.", "साठवता आले नाही. इंटरनेट तपासून पुन्हा करा.": "Could not save. Check internet and retry.", "तिन्ही साइझ सेव्ह झाल्या.": "All three sizes saved.", "स्टाईल सेव्ह झाली.": "Style saved.", "या ब्राउझरमध्ये स्टाईल सेव्ह करता आली नाही.": "This browser could not save the style.", "Reel साठी किमान 2 फोटो निवडा.": "Choose at least 2 photos for a reel.", "या ब्राउझरमध्ये व्हिडिओ बनवता येत नाही. Chrome वापरा.": "This browser cannot make video. Use Chrome.", "फोटो तयार करत आहे…": "Preparing photos…", "Reel रेकॉर्ड होत आहे. हे पेज उघडे ठेवा.": "Recording reel. Keep this page open.", "Reel बनली नाही. कमी फोटो घेऊन पुन्हा करा.": "Reel failed. Retry with fewer photos.", "तपासणी झाली. Reel साठी वेगळे फोटो न निवडल्यास चांगले फोटो वापरले जातील.": "Check done. Good photos are used for the reel if you choose no others.", "आधी व्हिडिओ निवडा.": "Choose a video first.", "200 MB पेक्षा लहान व्हिडिओ निवडा.": "Choose a video under 200 MB.", "आवाज तपासत आहे…": "Checking the audio…", "बोलण्याचा आवाज सापडला नाही.": "No speech found.", "सुरुवात आणि शेवट तपासा.": "Check the start and end.", "व्हिडिओ तयार होत आहे. हे पेज उघडे ठेवा.": "Making the video. Keep this page open.", "हा व्हिडिओ तयार करता आला नाही. आवाज असलेला छोटा MP4 वापरून पहा.": "Could not make this video. Try a short MP4 with audio."};
 let en=false, busy=false, lastMsg=['फोटो निवडा.'], report=null;
 const tr=m=>en?D[m]||m:m, L=(mr,eng)=>[mr,eng];
 function say(m){lastMsg=Array.isArray(m)?m:[m];$('msg').textContent=lastMsg.length>1?lastMsg[en?1:0]:tr(lastMsg[0])}
@@ -100,6 +101,31 @@ async function loadSeg(){
   const files=await v.FilesetResolver.forVisionTasks(BASE+'/wasm');
   seg=await v.ImageSegmenter.createFromOptions(files,{baseOptions:{modelAssetPath:MODEL},runningMode:'IMAGE',outputConfidenceMasks:true,outputCategoryMask:false});
 }
+// फक्त मुख्य (मोठी) व्यक्ती ठेवतो आणि कडा स्वच्छ करतो
+function cleanMask(f,W,H){
+  const w=Math.min(200,W), h=Math.max(1,Math.round(H*w/W)), N=w*h;
+  const at=i=>Math.floor((Math.floor(i/w)+.5)*H/h)*W+Math.floor((i%w+.5)*W/w);
+  let a=Uint8Array.from({length:N},(_,i)=>f[at(i)]>.6);
+  const near=i=>[i%w?i-1:-1,i%w<w-1?i+1:-1,i-w,i+w<N?i+w:-1];
+  const grow=(m,v)=>m.map((p,i)=>p===v||near(i).some(j=>j>=0&&m[j]===v)?v:p);
+  const r=Math.max(2,Math.round(w/40));
+  for(let k=0;k<r;k++) a=grow(a,0);
+  const id=new Int32Array(N), size=[0];
+  for(let i=0;i<N;i++){
+    if(!a[i]||id[i]) continue;
+    const n=size.length, q=[i]; id[i]=n;
+    for(let k=0;k<q.length;k++) for(const j of near(q[k])) if(j>=0&&a[j]&&!id[j]){id[j]=n;q.push(j)}
+    size.push(q.length);
+  }
+  const big=Math.max(...size);
+  let keep=Uint8Array.from(id,n=>n&&size[n]>=big*.35?1:0);
+  for(let k=0;k<r+2;k++) keep=grow(keep,1);
+  return Uint8ClampedArray.from(f,(v,i)=>{
+    const t=Math.min(1,Math.max(0,(v-.35)/.4));
+    const g=Math.floor(Math.floor(i/W)*h/H)*w+Math.floor((i%W)*w/W);
+    return keep[g]?t*t*(3-2*t)*255:0;
+  });
+}
 async function findPerson(){
   if(mask) return true;
   say('व्यक्ती शोधत आहे… पहिल्यांदा इंटरनेट लागेल.');
@@ -110,7 +136,8 @@ async function findPerson(){
     const r=seg.segment(cur), m=r.confidenceMasks[0], f=m.getAsFloat32Array();
     const a=canvas(m.width,m.height), d=a.getContext('2d').createImageData(a.width,a.height);
     let found=0;
-    for(let i=0;i<f.length;i++){d.data[i*4+3]=f[i]*255; if(f[i]>.5) found++}
+    const al=cleanMask(f,m.width,m.height);
+    for(let i=0;i<al.length;i++){d.data[i*4+3]=al[i]; if(al[i]>127) found++}
     r.close();
     if(found<f.length*.02){say('फोटोत व्यक्ती सापडली नाही.');return false}
     a.getContext('2d').putImageData(d,0,0);
@@ -156,10 +183,11 @@ function smartCrop(src,r){
   return [wide?Math.min(f*src.width,src.width-w):0, wide?0:Math.min(f*src.height,src.height-h), w, h];
 }
 
+let erasing=false, view=null;
 function draw(){
   if(!cur||busy) return;
   const src=composed(), r=+$('ratio').value;
-  const [sx,sy,w,h]=r?smartCrop(src,r):[0,0,src.width,src.height];
+  const [sx,sy,w,h]=view=erasing&&view?view:r?smartCrop(src,r):[0,0,src.width,src.height];
   c.width=Math.round(w); c.height=Math.round(h);
   x.filter=`brightness(${$('b').value}%) contrast(${$('k').value}%) saturate(${$('sat').value}%)`;
   x.drawImage(src,sx,sy,w,h,0,0,c.width,c.height);
@@ -192,7 +220,7 @@ function placeText(){
   draw();
 }
 
-function clear(){enhanced=null;mask=null;pos=null;enh=false;$('bg').value=''}
+function clear(){erasing=false;view=null;$('erase').setAttribute('aria-pressed',false);enhanced=null;mask=null;pos=null;enh=false;$('bg').value=''}
 function load(source){cur=source;clear();draw()}
 $('file').onchange=e=>{
   const f=e.target.files[0]; if(!f) return;
@@ -215,7 +243,8 @@ $('magic').onclick=async()=>{
 };
 $('enh').onclick=()=>{enh=!enh;draw()};
 $('bg').onchange=async()=>{if(cur&&$('bg').value&&!await findPerson()) $('bg').value='';draw()};
-['b','k','sat','t','ratio'].forEach(id=>$(id).oninput=draw);
+['b','k','sat','t'].forEach(id=>$(id).oninput=draw);
+$('ratio').oninput=()=>{view=null;draw()};
 $('auto').onclick=()=>{if(cur) placeText()};
 $('rot').onclick=()=>{
   if(!cur) return;
@@ -231,10 +260,24 @@ $('reset').onclick=()=>{
 function move(ev){
   if(!ev.buttons||!cur) return;
   const q=c.getBoundingClientRect();
+  if(erasing&&mask&&view){
+    const [sx,sy,w,h]=view, k=mask.width/cur.width, m=mask.getContext('2d');
+    m.globalCompositeOperation='destination-out';
+    m.beginPath();
+    m.arc((sx+(ev.clientX-q.left)/q.width*w)*k,(sy+(ev.clientY-q.top)/q.height*h)*k,w*k/25,0,7);
+    m.fill();
+    m.globalCompositeOperation='source-over';
+    return draw();
+  }
   pos={x:(ev.clientX-q.left)/q.width,y:(ev.clientY-q.top)/q.height,light:pos?pos.light:true};
   draw();
 }
 c.onpointerdown=c.onpointermove=move;
+$('erase').onclick=()=>{
+  if(!erasing&&(!mask||!$('bg').value)) return say('आधी background निवडा.');
+  erasing=!erasing; view=null; $('erase').setAttribute('aria-pressed',erasing); draw();
+  say(erasing?'उरलेल्या भागावर बोट फिरवा.':'पुसणे बंद.');
+};
 let logo=null;
 function decorate(){
   const w=c.width,h=c.height,title=tr($('tpl').value);
@@ -503,7 +546,7 @@ function setLang(v){
     el.setAttribute(a,tr(el.dataset[a[0]]));
   }));
   document.documentElement.lang=en?'en':'mr';
-  document.title=tr('स्मार्ट स्टुडिओ')+' V6';
+  document.title=tr('स्मार्ट स्टुडिओ')+' V7';
   $('lang').textContent=en?'मराठी':'EN';
   say(lastMsg); showReport(); draw();
   try{localStorage.setItem('lang',en?'en':'mr')}catch{}
